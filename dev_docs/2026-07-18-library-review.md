@@ -284,3 +284,18 @@ there). `test/beamlab_languages_test.exs` and `CHANGELOG.md` updated to match;
   teaching order" test updated to match; `CHANGELOG.md` `### Changed` entry added.
   `mix test` green (100 tests, 85 doctests, 0 failures). Decision log filled in
   `dev_docs/2026-07-18-q2-french-indicative-tense-order.md`.
+
+### 2026-07-18 — v0.8.0 released
+
+- Verified the Q2 change set (exact Option A order; tests + changelog + decision
+  log consistent), `mix precommit` green, committed and pushed.
+- Bumped `mix.exs` to 0.8.0, cut the CHANGELOG `[0.8.0] - 2026-07-18` section
+  (Changed / Fixed / Added from this review), tagged `v0.8.0`, pushed.
+- `mix hex.publish` as user `ddon`: package live at
+  https://hex.pm/packages/beamlab_languages/0.8.0, docs on hexdocs. Tarball
+  contents verified (all `lib/`, all `priv/data/`).
+- Known cosmetic issue for next time: ex_doc warns that CHANGELOG entries
+  reference hidden (`@moduledoc false`) modules (`BeamlabLanguages.Conjugation`,
+  `…Validation.validate!/2`) — docs still published; reword or unhide later.
+- All review findings are now closed except the D3 nits (HSK label spacing,
+  C2 "Proficiency" wording, HSK 7–9), deliberately left for a future pass.
