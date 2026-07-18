@@ -387,11 +387,11 @@ defmodule BeamlabLanguagesTest do
                "present",
                "passe_compose",
                "imparfait",
-               "plus_que_parfait",
-               "passe_simple",
-               "passe_anterieur",
                "futur_simple",
-               "futur_anterieur"
+               "plus_que_parfait",
+               "futur_anterieur",
+               "passe_simple",
+               "passe_anterieur"
              ]
     end
 

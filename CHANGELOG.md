@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`fr` indicatif tense order is now level-monotonic** — previously grouped by time frame (all pasts, level-sorted, then all futures, level-sorted), which put `passe_simple`/`passe_anterieur` (C1) ahead of `futur_simple` (A2) in `conjugation_paradigm("fr")`. Reordered to `present, passe_compose, imparfait, futur_simple, plus_que_parfait, futur_anterieur, passe_simple, passe_anterieur` (A1, A2, A2, A2, B1, B2, C1, C1), matching `it.json` and every other French mode. Consumers that positionally indexed or snapshot-tested the French indicatif tense order must update. See `dev_docs/2026-07-18-q2-french-indicative-tense-order.md`.
+
 ### Fixed
 
 - **Adding a new conjugation file now triggers recompilation** — `BeamlabLanguages.Conjugation` globs `priv/data/conjugation/*.json` at compile time, but only files that already existed were declared as `@external_resource`, so dropping in a new `<code>.json` left the compiled module stale until `mix compile --force`. The directory itself is now registered as an external resource, so adding (or removing) a paradigm file recompiles automatically.

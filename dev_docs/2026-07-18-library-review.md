@@ -178,18 +178,20 @@ these, e.g. `"iw_IL"`, `"in_ID"`), and removed-ISO `"mo"` → `"ro"`. Deliberate
 skipped: `"ji"` (no curated `yi` entry) and `"sh"` (ambiguous between `sr`/`hr`) —
 both documented in the code comment and pinned by tests.
 
-### D2. French indicative order is not level-monotonic — **REPORT WRITTEN, awaiting feedback**
+### D2. French indicative order is not level-monotonic — **RESOLVED 2026-07-18**
 
-`fr.json` indicative: A1, A2, A2, B1, C1, C1, **A2**, B2 — `futur_simple` (A2) sits
+`fr.json` indicative was: A1, A2, A2, B1, C1, C1, **A2**, B2 — `futur_simple` (A2) sat
 after `passe_antérieur` (C1). Italian's indicative is monotonic A1→C1. So the two
-files follow different philosophies: fr groups by time frame (all pasts, then
+files followed different philosophies: fr grouped by time frame (all pasts, then
 futures), it by curriculum level. The contract says "teaching order, stable across
-versions" — either reorder fr (a visible change consumers may depend on) or document
-the grouping rationale.
+versions".
 
-**Status:** full analysis with tables and both options written for downstream agents
-in `dev_docs/2026-07-18-q2-french-indicative-tense-order.md`. Awaiting answers from
-consumers (does anything depend on the current order?) before touching data.
+**Resolution:** Option A applied — reordered `fr.json` indicatif to level-monotonic
+(A1, A2, A2, A2, B1, B2, C1, C1), matching `it.json` and every other French mode.
+Full analysis and both options in
+`dev_docs/2026-07-18-q2-french-indicative-tense-order.md` (decision log updated
+there). `test/beamlab_languages_test.exs` and `CHANGELOG.md` updated to match;
+`mix test` green.
 
 ### D3. Level-data nits — **OPEN (nits)**
 
@@ -222,10 +224,9 @@ consumers (does anything depend on the current order?) before touching data.
 
 - **Q1** (from A1): **RESOLVED 2026-07-18** — kept `no` as `["m","f","n"]` (standard
   three-gender analysis), fixed the docs, and pinned the decision with a test.
-- **Q2** (from D2): is French indicative order "by time frame" intentional? Report
-  with tables and options circulated in
-  `dev_docs/2026-07-18-q2-french-indicative-tense-order.md` — awaiting downstream
-  feedback before any data change.
+- **Q2** (from D2): **RESOLVED 2026-07-18** — reordered `fr.json` indicatif to
+  level-monotonic (Option A); see
+  `dev_docs/2026-07-18-q2-french-indicative-tense-order.md` decision log.
 - **Q3** (from D1): **RESOLVED 2026-07-18** — adopted `iw→he`, `in→id`, `mo→ro`;
   skipped `ji`/`sh` (documented why in the code comment).
 - **Q4** (from B2/B3): **RESOLVED 2026-07-18** — compile-time validation landed
@@ -272,5 +273,14 @@ consumers (does anything depend on the current order?) before touching data.
 - CHANGELOG `[Unreleased]` extended (aliases, validation, `persons/2` fix,
   gender pin test). Suite now at **85 doctests + 100 tests, 0 failures**;
   credo/dialyzer/format clean via `mix precommit`.
-- Remaining OPEN: D2 (awaiting downstream answers), D3 nits (HSK label spacing,
-  C2 "Proficiency" wording, HSK 7–9) — untouched by maintainer choice.
+- Remaining OPEN: D3 nits (HSK label spacing, C2 "Proficiency" wording, HSK 7–9)
+  — untouched by maintainer choice.
+
+### 2026-07-18 (third pass) — Q2 resolved, D2 closed
+
+- Applied Option A: `fr.json` indicatif reordered to level-monotonic
+  (`present, passe_compose, imparfait, futur_simple, plus_que_parfait,
+  futur_anterieur, passe_simple, passe_anterieur`); "indicatif has 8 tenses in
+  teaching order" test updated to match; `CHANGELOG.md` `### Changed` entry added.
+  `mix test` green (100 tests, 85 doctests, 0 failures). Decision log filled in
+  `dev_docs/2026-07-18-q2-french-indicative-tense-order.md`.

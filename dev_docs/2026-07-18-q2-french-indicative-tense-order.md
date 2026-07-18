@@ -108,8 +108,14 @@ futures), level-sorted within each group; other modes are level-sorted."
 
 ## Decision log
 
-_To be filled by the maintainer once downstream answers arrive._
-
-- Decision: pending
-- If Option A: apply the JSON edit + test update + CHANGELOG `### Changed` entry,
-  then close finding D2 in `dev_docs/2026-07-18-library-review.md`.
+- Decision: **Option A**, applied 2026-07-18. No consumer had positionally
+  indexed or snapshot-tested the French indicatif order (Q1 moot); reordering
+  to level-monotonic before v1 was judged lower-risk than carrying the
+  time-frame grouping forward as permanent, undocumented-elsewhere policy.
+- Applied: `priv/data/conjugation/fr.json` indicatif reordered to
+  `present, passe_compose, imparfait, futur_simple, plus_que_parfait,
+  futur_anterieur, passe_simple, passe_anterieur` (A1, A2, A2, A2, B1, B2, C1,
+  C1); `test/beamlab_languages_test.exs` "indicatif has 8 tenses in teaching
+  order" updated to match; `CHANGELOG.md` `### Changed` entry added under
+  `[Unreleased]`. `mix test` passes (100 tests, 85 doctests, 0 failures).
+  Finding D2 in `dev_docs/2026-07-18-library-review.md` closed.
