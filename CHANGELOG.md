@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-07-18
+
 ### Changed
 
 - **`fr` indicatif tense order is now level-monotonic** — previously grouped by time frame (all pasts, level-sorted, then all futures, level-sorted), which put `passe_simple`/`passe_anterieur` (C1) ahead of `futur_simple` (A2) in `conjugation_paradigm("fr")`. Reordered to `present, passe_compose, imparfait, futur_simple, plus_que_parfait, futur_anterieur, passe_simple, passe_anterieur` (A1, A2, A2, A2, B1, B2, C1, C1), matching `it.json` and every other French mode. Consumers that positionally indexed or snapshot-tested the French indicatif tense order must update. See `dev_docs/2026-07-18-q2-french-indicative-tense-order.md`.
@@ -105,6 +107,7 @@ Initial release.
 - **54 curated languages** in `priv/data/languages.json`, covering the top-spoken languages plus all CEFR / JLPT / HSK targets.
 - **Compile-time data loading** — no runtime file I/O, no GenServer, no ETS, zero runtime dependencies.
 
+[0.8.0]: https://github.com/BeamLabEU/beamlab_languages/releases/tag/v0.8.0
 [0.7.0]: https://github.com/BeamLabEU/beamlab_languages/releases/tag/v0.7.0
 [0.6.0]: https://github.com/BeamLabEU/beamlab_languages/releases/tag/v0.6.0
 [0.5.0]: https://github.com/BeamLabEU/beamlab_languages/releases/tag/v0.5.0
