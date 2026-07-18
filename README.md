@@ -17,7 +17,7 @@ Sibling library to [`beamlab_countries`](https://hex.pm/packages/beamlab_countri
 ```elixir
 defp deps do
   [
-    {:beamlab_languages, "~> 0.3"}
+    {:beamlab_languages, "~> 0.7"}
   ]
 end
 ```
@@ -81,7 +81,7 @@ Full API docs at [HexDocs](https://hexdocs.pm/beamlab_languages).
 
 ## Coverage
 
-v1 covers 50+ languages: the top-spoken languages worldwide plus all CEFR / JLPT / HSK targets.
+Currently 54 languages: the top-spoken languages worldwide plus all CEFR / JLPT / HSK targets.
 
 Data files:
 - `priv/data/languages.json` — core language metadata

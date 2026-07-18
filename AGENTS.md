@@ -14,7 +14,7 @@
 
 - All data is embedded at compile time from JSON files in `priv/data/`.
 - The public API lives in `BeamlabLanguages` (`lib/beamlab_languages.ex`).
-- Supporting modules are `BeamlabLanguages.Language` (struct) and `BeamlabLanguages.Conjugation` (compile-time loader).
+- Supporting modules are `BeamlabLanguages.Language` (struct), `BeamlabLanguages.Conjugation` (compile-time conjugation loader), `BeamlabLanguages.Levels` (compile-time proficiency-level loader), and `BeamlabLanguages.Reflexive` (per-language reflexive-verb rules).
 - Every function that takes a language code normalizes it internally via `normalize/1`.
 - Predicates (`has_gender?/1`, `known?/1`, `has_verb_conjugation?/1`) return `false` for unknown/`nil`/non-string input rather than raising.
 - `direction/1` returns `:ltr` for unknown codes (safe default for rendering).
@@ -34,7 +34,7 @@ mix test
 # Format code
 mix format
 
-# Run all pre-commit checks (compile + format + test)
+# Run all pre-commit checks (compile + format + credo + dialyzer + test)
 mix precommit
 ```
 
@@ -51,10 +51,16 @@ lib/
   beamlab_languages/
     language.ex                     # %Language{} struct
     conjugation.ex                  # Compile-time conjugation loader
+    conjugation/
+      validation.ex                 # Compile-time conjugation JSON validation
+    levels.ex                       # Compile-time proficiency-level loader
+    reflexive.ex                    # Per-language reflexive-verb rules
 priv/data/
-  languages.json                    # Core language metadata (54+ languages)
+  languages.json                    # Core language metadata (54 languages)
+  levels.json                       # Proficiency level systems (CEFR, JLPT, HSK)
   conjugation/
     fr.json                         # Per-language conjugation paradigms
+    it.json
 test/
   beamlab_languages_test.exs        # Main test suite (doctests + unit tests)
 ```
@@ -71,11 +77,11 @@ A JSON object keyed by 2-letter ISO 639-1 codes. Each value is an object with:
 - `has_gender` (boolean)
 - `genders` (list of strings) — e.g. `["m", "f"]`, `["m", "f", "n"]`, `["c", "n"]`
 
-**Important**: The `"c"` (common) gender is real and used by Danish, Dutch, Norwegian (`no`), and Swedish. Do not assume only `"m"`, `"f"`, `"n"` exist.
+**Important**: The `"c"` (common) gender is real and used by Danish, Dutch, and Swedish. Do not assume only `"m"`, `"f"`, `"n"` exist. (Norwegian `no` is `["m", "f", "n"]` — the standard three-gender analysis for Bokmål and Nynorsk.)
 
 ### `priv/data/conjugation/<code>.json`
 
-Per-language conjugation paradigms. Schema (as of v0.2):
+Per-language conjugation paradigms. Schema (as of v0.4; tenses gained `"level"` in v0.4):
 
 ```json
 {
@@ -92,7 +98,7 @@ Per-language conjugation paradigms. Schema (as of v0.2):
         "label_native": "...",
         "label_en": "...",
         "tenses": [
-          {"key": "...", "label_native": "...", "label_en": "..."}
+          {"key": "...", "label_native": "...", "label_en": "...", "level": "A1"}
         ]
       }
     ]
@@ -103,6 +109,8 @@ Per-language conjugation paradigms. Schema (as of v0.2):
 - `verb_groups` may be `null` if the language has a paradigm but no pedagogical group system.
 - Order of `modes` and `tenses` is **teaching order** — opinionated and must stay stable across versions.
 - Every label entry must have both `label_native` and `label_en`.
+- Tense `"level"` is a CEFR / JLPT / HSK key marking curriculum placement; omit it if genuinely unknown. Every French and Italian tense currently has one.
+- Person keys must end in `sg` / `pl` / `du` — grammatical number is derived from that suffix by the loader.
 
 ## Adding or Updating Data
 
@@ -124,9 +132,12 @@ Per-language conjugation paradigms. Schema (as of v0.2):
 
 ## Architecture Notes
 
-- `BeamlabLanguages` reads `priv/data/languages.json` at compile time via `@external_resource`. Editing the JSON triggers automatic recompilation.
-- `BeamlabLanguages.Conjugation` reads all `priv/data/conjugation/*.json` files at compile time. Each file is also declared as `@external_resource`.
-- The `@aliases` module attribute maps deprecated/regional codes (`"nb"`, `"nn"`) to canonical ones (`"no"`).
+- `BeamlabLanguages` reads `priv/data/languages.json` at compile time via `@external_resource`. Editing the JSON triggers automatic recompilation. (Mix tracks external resources by content hash — a bare `touch` does not recompile; an actual content change does.)
+- `BeamlabLanguages.Conjugation` reads all `priv/data/conjugation/*.json` files at compile time. Each file is declared as `@external_resource`, and the directory itself is too — so adding a new `<code>.json` also triggers recompilation. Every file is validated by `BeamlabLanguages.Conjugation.Validation.validate!/2` at compile time; a malformed file fails the compile naming the file and the problem.
+- `BeamlabLanguages.Levels` reads `priv/data/levels.json` at compile time via `@external_resource`.
+- `BeamlabLanguages.Reflexive` is code, not data: per-language morphological rules as pattern-matched function heads (currently `fr` and `it`).
+- The `@aliases` module attribute maps deprecated/regional codes (`"nb"`, `"nn"` → `"no"`; Java legacy `"iw"` → `"he"`, `"in"` → `"id"`; removed ISO `"mo"` → `"ro"`) to canonical ones.
+- The `@level_systems` module attribute maps language codes to proficiency systems (`"zh"` → `"hsk"`, `"ja"` → `"jlpt"`, `"ko"` → `nil`); CEFR is the default for every other known language.
 - There is intentionally no runtime configuration, no ETS caching, and no dynamic code loading.
 
 ## Testing Guidelines
@@ -137,8 +148,9 @@ Per-language conjugation paradigms. Schema (as of v0.2):
 - When adding new language data, add tests covering:
   - The new code is returned by `list_codes/0`
   - `get/1`, `name/1`, `native_name/1`, `direction/1`, `has_gender?/1`, `genders/1` return expected values
-  - If adding conjugation data: `has_verb_conjugation?/1`, `verb_groups/1`, `persons/1`, `conjugation_paradigm/1`
+  - If adding conjugation data: `has_verb_conjugation?/1`, `verb_groups/1`, `persons/1`, `conjugation_paradigm/1`, `tense_level/3`
 - The existing "data integrity" test verifies every entry has all required fields and valid values.
+- Paradigm-agnostic tests already cover every conjugation file (label presence, level validity against `levels(level_system(code))`, shared person keys, code membership in `languages.json`) — a new paradigm gets them for free.
 
 ## Things to Avoid
 

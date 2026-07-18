@@ -44,8 +44,14 @@ defmodule BeamlabLanguages.MixProject do
 
   defp aliases do
     [
-      precommit: ["compile", "format", "credo", "dialyzer", "test"]
+      precommit: ["compile", "format", "credo", "dialyzer", &run_tests/1]
     ]
+  end
+
+  # `mix test` insists on MIX_ENV=test, but aliases run in dev — invoke it in a
+  # subprocess with the right env instead of forcing the whole alias into test.
+  defp run_tests(_) do
+    Mix.shell().cmd("mix test", env: [{"MIX_ENV", "test"}])
   end
 
   defp package do

@@ -22,6 +22,11 @@ defmodule BeamlabLanguages.Conjugation do
               []
           end)
 
+  # The directory itself is also an external resource so that ADDING a new
+  # <code>.json file changes the directory mtime and triggers recompilation —
+  # the per-file resources below only cover files that existed at compile time.
+  @external_resource @dir
+
   for file <- @files do
     @external_resource Path.join(@dir, file)
   end
@@ -80,6 +85,7 @@ defmodule BeamlabLanguages.Conjugation do
           code = Path.basename(file, ".json")
           path = Path.join(@dir, file)
           raw = path |> File.read!() |> JSON.decode!()
+          BeamlabLanguages.Conjugation.Validation.validate!(path, raw)
 
           {code,
            %{

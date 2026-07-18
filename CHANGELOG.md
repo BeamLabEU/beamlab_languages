@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Adding a new conjugation file now triggers recompilation** — `BeamlabLanguages.Conjugation` globs `priv/data/conjugation/*.json` at compile time, but only files that already existed were declared as `@external_resource`, so dropping in a new `<code>.json` left the compiled module stale until `mix compile --force`. The directory itself is now registered as an external resource, so adding (or removing) a paradigm file recompiles automatically.
+- **Documentation drift** — the moduledoc no longer claims Norwegian uses `["c", "n"]` genders (the data is `["m", "f", "n"]`, the standard three-gender analysis) or that French is the only curated paradigm (Italian shipped in v0.6.0); README install version bumped to `~> 0.7`; duplicate / missing release-link references tidied.
+- **`mix precommit` now actually runs the tests** — aliases execute in the `dev` environment, where `mix test` refuses to run, so the alias's final `test` step always aborted with the "running in the dev environment" error. The suite is now invoked in a subprocess with `MIX_ENV=test`.
+- **`persons/2` no longer raises on non-keyword opts** — `persons("fr", :singular)` raised `FunctionClauseError` while every other public function tolerates sloppy input. Anything that isn't a keyword list is now treated as "no filter" and returns the full person list.
+
+### Added
+
+- **Deprecated / legacy code aliases in `normalize/1`** — Java's legacy codes `"iw"` → `"he"` and `"in"` → `"id"` (as emitted by `java.util.Locale`, e.g. `"iw_IL"`, `"in_ID"`) and the removed ISO code `"mo"` → `"ro"` now collapse to their canonical entries, alongside the existing `"nb"` / `"nn"` → `"no"`. `"ji"` (Yiddish) and `"sh"` (Serbo-Croatian) are intentionally unmapped: no curated `yi` entry exists, and `sh` is ambiguous between `sr` and `hr`.
+- **Compile-time validation of conjugation files** — `priv/data/conjugation/*.json` files are validated at compile time via `BeamlabLanguages.Conjugation.Validation.validate!/2` before loading. Missing `persons` / `paradigm`, missing or empty `key` / `label_native` / `label_en`, duplicate keys, person keys without a grammatical-number suffix, and non-string tense `level`s now fail the compile with an `ArgumentError` naming the file and the exact problem, instead of a cryptic function-clause error inside the loader.
+- **Paradigm-agnostic conjugation tests** — every file in `priv/data/conjugation/` is now checked for non-empty `key` / `label_native` / `label_en` on all groups, persons, modes, and tenses; tense levels validated against `levels(level_system(code))`; person keys required to be identical across paradigms; and every paradigm code must exist in `languages.json`. Italian also gets pinned shape tests (modes, tense order, `verb_groups/1`, `tense_level/3`) matching the French coverage, and the `"c"`-gender / Norwegian three-gender data is pinned against future doc drift.
+
 ## [0.7.0] - 2026-06-15
 
 ### Added
@@ -66,8 +79,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - v0.2 ships French only. More languages will land as consumers need them; the schema is intentionally not locked in for non-Romance / non-Indo-European paradigms (Russian aspect pairs, Arabic stems, Slovenian dual, etc.) — those may extend the shape.
 
-[0.2.0]: https://github.com/BeamLabEU/beamlab_languages/releases/tag/v0.2.0
-
 ## [0.1.0] - 2026-05-07
 
 Initial release.
@@ -90,6 +101,7 @@ Initial release.
 - **54 curated languages** in `priv/data/languages.json`, covering the top-spoken languages plus all CEFR / JLPT / HSK targets.
 - **Compile-time data loading** — no runtime file I/O, no GenServer, no ETS, zero runtime dependencies.
 
+[0.7.0]: https://github.com/BeamLabEU/beamlab_languages/releases/tag/v0.7.0
 [0.6.0]: https://github.com/BeamLabEU/beamlab_languages/releases/tag/v0.6.0
 [0.5.0]: https://github.com/BeamLabEU/beamlab_languages/releases/tag/v0.5.0
 [0.4.0]: https://github.com/BeamLabEU/beamlab_languages/releases/tag/v0.4.0

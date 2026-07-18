@@ -17,9 +17,10 @@ defmodule BeamlabLanguages do
   Genders are returned as strings. Consumers commonly see `"m"` (masculine),
   `"f"` (feminine), and `"n"` (neuter), but **also `"c"` (common)** for the
   Continental Scandinavian and Dutch systems where masculine and feminine
-  have merged: Danish, Dutch, Norwegian Bokmål via `no`, and Swedish all
-  use `["c", "n"]`. Pattern-match on all four — a `case g do "m" -> ...;
-  "f" -> ...; "n" -> ... end` will silently miss those languages.
+  have merged: Danish, Dutch, and Swedish all use `["c", "n"]`. (Norwegian
+  `no` is listed as `["m", "f", "n"]` — the standard three-gender analysis
+  for both Bokmål and Nynorsk.) Pattern-match on all four — a `case g do
+  "m" -> ...; "f" -> ...; "n" -> ... end` will silently miss those languages.
 
   ## Verb conjugation
 
@@ -35,8 +36,8 @@ defmodule BeamlabLanguages do
   The contract is **"true iff we've curated a paradigm"**, not "true iff
   the language inflects verbs". So `has_verb_conjugation?("fr")` is `true`,
   `has_verb_conjugation?("zh")` is `false`, and `has_verb_conjugation?("en")`
-  is also `false` until an English paradigm is curated. v0.2 ships French
-  only — more languages will be added as consumers need them.
+  is also `false` until an English paradigm is curated. French shipped in
+  v0.2, Italian in v0.6 — more languages will be added as consumers need them.
 
   Every label entry carries both `:label_native` (the term in the target
   language, e.g. `"Indicatif"`) and `:label_en` (the canonical English
@@ -84,7 +85,7 @@ defmodule BeamlabLanguages do
   localized language names, plural rules, articles, case marking,
   noun classes, scripts, IPA inventory, honorific levels. Verb
   conjugation paradigms ship per-language as consumers need them
-  (French only as of v0.2).
+  (French and Italian as of v0.6).
   """
 
   alias BeamlabLanguages.Conjugation
@@ -104,9 +105,14 @@ defmodule BeamlabLanguages do
        |> JSON.decode!()
 
   # Map deprecated / regional bases to the canonical entry in the data file.
-  # Real-world input from POSIX locales, glibc, and browsers emits these:
+  # Real-world input from POSIX locales, glibc, browsers, and the JVM emits these:
   #   - "nb" (Bokmål) and "nn" (Nynorsk) collapse to "no" (Norwegian)
-  @aliases %{"nb" => "no", "nn" => "no"}
+  #   - "iw" and "in" are Java's legacy codes for Hebrew ("he") and Indonesian
+  #     ("id") — java.util.Locale still emits them (e.g. "iw_IL", "in_ID")
+  #   - "mo" (Moldavian) was removed from ISO 639-1 in favour of "ro"
+  # ("ji" for Yiddish is skipped until "yi" is curated; "sh" is skipped as
+  # ambiguous between "sr" and "hr".)
+  @aliases %{"nb" => "no", "nn" => "no", "iw" => "he", "in" => "id", "mo" => "ro"}
 
   # Maps a language base code to its proficiency level system. CEFR is the
   # default for any known language without a more specific system, so only
@@ -329,7 +335,9 @@ defmodule BeamlabLanguages do
   - Lowercases (`"FR"` → `"fr"`)
   - Trims whitespace
   - Maps deprecated / regional bases to their canonical entry: `"nb"`
-    (Bokmål) and `"nn"` (Nynorsk) collapse to `"no"` (Norwegian)
+    (Bokmål) and `"nn"` (Nynorsk) collapse to `"no"` (Norwegian); Java's
+    legacy `"iw"` / `"in"` become `"he"` / `"id"`; the removed ISO code
+    `"mo"` becomes `"ro"`
   - Returns `nil` if no plausible 2-letter base can be extracted
 
   This is what every other function calls internally before looking up
@@ -350,6 +358,9 @@ defmodule BeamlabLanguages do
 
       iex> BeamlabLanguages.normalize("nb-NO")
       "no"
+
+      iex> BeamlabLanguages.normalize("iw_IL")
+      "he"
 
       iex> BeamlabLanguages.normalize("")
       nil
@@ -510,6 +521,10 @@ defmodule BeamlabLanguages do
   Returns `nil` for languages without a curated paradigm (same as `persons/1`),
   and `[]` when the language has persons but none in the requested number.
 
+  Anything that isn't a keyword list is treated as "no filter" and returns the
+  full list — consistent with the library's contract of not raising on sloppy
+  input.
+
   ## Examples
 
       iex> BeamlabLanguages.persons("fr", number: :singular) |> Enum.map(& &1.key)
@@ -524,11 +539,16 @@ defmodule BeamlabLanguages do
       iex> BeamlabLanguages.persons("zh", number: :singular)
       nil
 
+      iex> BeamlabLanguages.persons("fr", :singular) |> length()
+      6
+
   """
-  @spec persons(any(), keyword()) :: [map()] | nil
-  def persons(code, opts) when is_list(opts) do
+  @spec persons(any(), any()) :: [map()] | nil
+  def persons(code, opts) do
+    number = if Keyword.keyword?(opts), do: Keyword.get(opts, :number)
+
     with list when is_list(list) <- persons(code) do
-      case Keyword.get(opts, :number) do
+      case number do
         nil -> list
         number -> Enum.filter(list, &(&1.number == number))
       end

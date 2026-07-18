@@ -71,6 +71,17 @@ defmodule BeamlabLanguagesTest do
       assert BeamlabLanguages.genders("en") == []
     end
 
+    test "pins the c-gender languages and the Norwegian three-gender analysis" do
+      assert BeamlabLanguages.genders("da") == ["c", "n"]
+      assert BeamlabLanguages.genders("nl") == ["c", "n"]
+      assert BeamlabLanguages.genders("sv") == ["c", "n"]
+      # "no" covers Bokmål and Nynorsk, both standardly analysed with three
+      # genders (feminine optionally merges with masculine in Bokmål, but it
+      # is not a common/neuter system like Danish/Swedish). Docs and data
+      # must agree on this — see dev_docs/2026-07-18-library-review.md (Q1).
+      assert BeamlabLanguages.genders("no") == ["m", "f", "n"]
+    end
+
     test "returns [] for unknown / nil" do
       assert BeamlabLanguages.genders("xx") == []
       assert BeamlabLanguages.genders(nil) == []
@@ -154,6 +165,36 @@ defmodule BeamlabLanguagesTest do
       assert BeamlabLanguages.get("nb-NO").code == "no"
       assert BeamlabLanguages.name("nn") == "Norwegian"
       assert BeamlabLanguages.known?("nb")
+    end
+  end
+
+  describe "deprecated / legacy code aliases" do
+    test "Java legacy codes collapse to their canonical entries" do
+      assert BeamlabLanguages.normalize("iw") == "he"
+      assert BeamlabLanguages.normalize("iw_IL") == "he"
+      assert BeamlabLanguages.normalize("in") == "id"
+      assert BeamlabLanguages.normalize("in-ID") == "id"
+    end
+
+    test "removed ISO code mo collapses to ro" do
+      assert BeamlabLanguages.normalize("mo") == "ro"
+      assert BeamlabLanguages.normalize("mo-MD") == "ro"
+    end
+
+    test "aliases resolve through the rest of the API" do
+      assert BeamlabLanguages.name("iw") == "Hebrew"
+      assert BeamlabLanguages.direction("iw_IL") == :rtl
+      assert BeamlabLanguages.name("in") == "Indonesian"
+      assert BeamlabLanguages.name("mo") == "Romanian"
+      assert BeamlabLanguages.known?("iw")
+    end
+
+    test "skipped legacy codes stay unmapped" do
+      # "ji" (Yiddish) has no curated "yi" entry; "sh" is ambiguous between sr/hr.
+      assert BeamlabLanguages.normalize("ji") == "ji"
+      refute BeamlabLanguages.known?("ji")
+      assert BeamlabLanguages.normalize("sh") == "sh"
+      refute BeamlabLanguages.known?("sh")
     end
   end
 
@@ -266,6 +307,13 @@ defmodule BeamlabLanguagesTest do
       assert BeamlabLanguages.persons("zh", number: :singular) == nil
       assert BeamlabLanguages.persons("xx", number: :plural) == nil
       assert BeamlabLanguages.persons(nil, number: :singular) == nil
+    end
+
+    test "treats non-keyword opts as no filter instead of raising" do
+      assert BeamlabLanguages.persons("fr", :singular) == BeamlabLanguages.persons("fr")
+      assert BeamlabLanguages.persons("fr", nil) == BeamlabLanguages.persons("fr")
+      assert BeamlabLanguages.persons("fr", [:singular]) == BeamlabLanguages.persons("fr")
+      assert BeamlabLanguages.persons("xx", :singular) == nil
     end
   end
 
@@ -408,6 +456,229 @@ defmodule BeamlabLanguagesTest do
       assert BeamlabLanguages.tense_level("zh", "indicatif", "present") == nil
       assert BeamlabLanguages.tense_level("xx", "indicatif", "present") == nil
       assert BeamlabLanguages.tense_level(nil, "indicatif", "present") == nil
+    end
+  end
+
+  describe "Italian paradigm" do
+    test "has_verb_conjugation?/1 is true for it" do
+      assert BeamlabLanguages.has_verb_conjugation?("it")
+    end
+
+    test "verb_groups/1 returns the three conjugations" do
+      groups = BeamlabLanguages.verb_groups("it")
+      assert length(groups) == 3
+      assert Enum.map(groups, & &1.key) == ["1", "2", "3"]
+      assert hd(groups).label_native =~ "coniugazione"
+      assert hd(groups).label_en =~ "conjugation"
+    end
+
+    test "paradigm has four modes in teaching order" do
+      paradigm = BeamlabLanguages.conjugation_paradigm("it")
+
+      assert Enum.map(paradigm.modes, & &1.key) ==
+               ["indicativo", "congiuntivo", "condizionale", "imperativo"]
+    end
+
+    test "indicativo has 8 tenses in teaching order" do
+      [indicativo | _] = BeamlabLanguages.conjugation_paradigm("it").modes
+
+      assert Enum.map(indicativo.tenses, & &1.key) == [
+               "presente",
+               "passato_prossimo",
+               "imperfetto",
+               "futuro_semplice",
+               "trapassato_prossimo",
+               "futuro_anteriore",
+               "passato_remoto",
+               "trapassato_remoto"
+             ]
+    end
+
+    test "A1 tenses match the consumer seed scope (load-bearing)" do
+      # Langust's A1 generation selects exactly the A1-levelled tenses —
+      # indicativo/presente and imperativo/presente must stay A1.
+      assert BeamlabLanguages.tense_level("it", "indicativo", "presente") == "A1"
+      assert BeamlabLanguages.tense_level("it", "imperativo", "presente") == "A1"
+    end
+  end
+
+  describe "conjugation data integrity (all paradigms)" do
+    defp paradigm_files do
+      [:code.priv_dir(:beamlab_languages), "data", "conjugation"]
+      |> Path.join()
+      |> File.ls!()
+      |> Enum.filter(&String.ends_with?(&1, ".json"))
+      |> Enum.map(&Path.basename(&1, ".json"))
+      |> Enum.sort()
+    end
+
+    test "there is at least one paradigm file" do
+      assert paradigm_files() != []
+    end
+
+    test "every conjugation file code is a known language" do
+      for code <- paradigm_files() do
+        assert BeamlabLanguages.known?(code),
+               "conjugation/#{code}.json has no entry in languages.json"
+      end
+    end
+
+    test "has_verb_conjugation?/1 is true exactly for the file-backed codes" do
+      files = paradigm_files()
+
+      for code <- BeamlabLanguages.list_codes() do
+        assert BeamlabLanguages.has_verb_conjugation?(code) == code in files
+      end
+    end
+
+    test "person keys are identical across paradigms and carry a number" do
+      key_lists =
+        for code <- paradigm_files() do
+          code |> BeamlabLanguages.persons() |> Enum.map(& &1.key)
+        end
+
+      assert key_lists |> Enum.uniq() |> length() == 1
+
+      for code <- paradigm_files(), person <- BeamlabLanguages.persons(code) do
+        assert person.number in [:singular, :plural, :dual],
+               "#{code}/#{person.key} has no recognisable number suffix"
+      end
+    end
+
+    test "every label entry in every paradigm is non-empty" do
+      for code <- paradigm_files() do
+        for group <- BeamlabLanguages.verb_groups(code) || [] do
+          assert group.key != "" and group.label_native != "" and group.label_en != ""
+        end
+
+        for person <- BeamlabLanguages.persons(code) || [] do
+          assert person.key != "" and person.label_native != "" and person.label_en != ""
+        end
+
+        for mode <- BeamlabLanguages.conjugation_paradigm(code).modes do
+          assert mode.key != "" and mode.label_native != "" and mode.label_en != ""
+
+          for tense <- mode.tenses do
+            assert tense.key != "" and tense.label_native != "" and tense.label_en != ""
+          end
+        end
+      end
+    end
+
+    test "every tense level is valid in the language's level system" do
+      for code <- paradigm_files() do
+        valid = BeamlabLanguages.language_levels(code)
+
+        for mode <- BeamlabLanguages.conjugation_paradigm(code).modes,
+            tense <- mode.tenses do
+          assert tense.level == nil or tense.level in valid,
+                 "#{code}/#{mode.key}/#{tense.key} has bad level: #{inspect(tense.level)}"
+        end
+      end
+    end
+  end
+
+  describe "Conjugation.Validation.validate!/2" do
+    alias BeamlabLanguages.Conjugation.Validation
+
+    @valid %{
+      "verb_groups" => nil,
+      "persons" => [
+        %{"key" => "1sg", "label_native" => "je", "label_en" => "I"},
+        %{"key" => "1pl", "label_native" => "nous", "label_en" => "we"}
+      ],
+      "paradigm" => %{
+        "modes" => [
+          %{
+            "key" => "indicatif",
+            "label_native" => "Indicatif",
+            "label_en" => "Indicative",
+            "tenses" => [
+              %{
+                "key" => "present",
+                "label_native" => "Présent",
+                "label_en" => "Present",
+                "level" => "A1"
+              }
+            ]
+          }
+        ]
+      }
+    }
+
+    defp assert_invalid(raw, pattern) do
+      assert_raise ArgumentError, pattern, fn ->
+        Validation.validate!("test.json", raw)
+      end
+    end
+
+    test "accepts the shipped paradigm files" do
+      for file <- Path.wildcard("priv/data/conjugation/*.json") do
+        raw = file |> File.read!() |> JSON.decode!()
+        assert Validation.validate!(file, raw) == :ok
+      end
+    end
+
+    test "accepts a minimal valid paradigm" do
+      assert Validation.validate!("test.json", @valid) == :ok
+    end
+
+    test "rejects a non-object top level" do
+      assert_invalid([], ~r/test\.json.*JSON object/)
+    end
+
+    test "rejects missing persons and missing paradigm" do
+      assert_invalid(Map.delete(@valid, "persons"), ~r/test\.json.*"persons" is required/)
+      assert_invalid(Map.delete(@valid, "paradigm"), ~r/test\.json.*"paradigm" is required/)
+    end
+
+    test "rejects non-list verb_groups" do
+      assert_invalid(
+        %{@valid | "verb_groups" => "none"},
+        ~r/"verb_groups" must be a list or null/
+      )
+    end
+
+    test "rejects a label item missing label_en, naming the entry" do
+      bad = %{"key" => "2sg", "label_native" => "tu"}
+      raw = put_in(@valid, ["persons"], [bad])
+
+      assert_invalid(raw, ~r/test\.json.*persons.*"2sg".*"label_en"/)
+    end
+
+    test "rejects duplicate person and tense keys" do
+      dup_person = %{"key" => "1sg", "label_native" => "je", "label_en" => "I"}
+      raw = put_in(@valid, ["persons"], @valid["persons"] ++ [dup_person])
+      assert_invalid(raw, ~r/persons: duplicate keys "1sg"/)
+
+      dup_tense = %{"key" => "present", "label_native" => "Présent", "label_en" => "Present"}
+      tenses = @valid["paradigm"]["modes"] |> hd() |> Map.get("tenses")
+      raw = put_in(@valid, ["paradigm", "modes", Access.at(0), "tenses"], tenses ++ [dup_tense])
+      assert_invalid(raw, ~r/tenses: duplicate keys "present"/)
+    end
+
+    test "rejects a person key without a number suffix" do
+      bad = %{"key" => "1xx", "label_native" => "x", "label_en" => "x"}
+      raw = put_in(@valid, ["persons"], [bad])
+      assert_invalid(raw, ~r/person "1xx" has no grammatical-number suffix/)
+    end
+
+    test "rejects a non-string tense level" do
+      bad_tense = %{
+        "key" => "past",
+        "label_native" => "Passé",
+        "label_en" => "Past",
+        "level" => 3
+      }
+
+      raw = put_in(@valid, ["paradigm", "modes", Access.at(0), "tenses"], [bad_tense])
+      assert_invalid(raw, ~r/tense "past": "level" must be a string/)
+    end
+
+    test "accepts a tense without a level" do
+      tense = %{"key" => "past", "label_native" => "Passé", "label_en" => "Past"}
+      raw = put_in(@valid, ["paradigm", "modes", Access.at(0), "tenses"], [tense])
+      assert Validation.validate!("test.json", raw) == :ok
     end
   end
 
