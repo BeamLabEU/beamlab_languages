@@ -34,7 +34,9 @@ mix test
 # Format code
 mix format
 
-# Run all pre-commit checks (compile + format + credo + dialyzer + test)
+# Run all pre-commit checks — fails on any problem, rewrites nothing:
+# compile --warnings-as-errors, deps.unlock --check-unused,
+# format --check-formatted, credo --strict, dialyzer, then tests (MIX_ENV=test)
 mix precommit
 ```
 

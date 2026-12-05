@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`mix precommit` now fails when tests fail** — the test step ran `mix test` in a subprocess but discarded its exit status, so the alias exited 0 with failing tests. A nonzero exit now aborts the alias with that status.
+
+### Changed
+
+- **`mix precommit` checks instead of rewriting** — now runs `compile --warnings-as-errors`, `deps.unlock --check-unused`, `format --check-formatted`, `credo --strict`, `dialyzer`, then the tests, matching the BeamLab workspace gate. Previously `format` silently reformatted and `credo` ran non-strict.
+- Updated dev-only tooling: `dialyxir` 1.4.9, `ex_doc` 0.40.5. No runtime change.
+- Reworded two 0.8.0 changelog entries that referenced hidden modules, which made `mix docs` warn.
+
 ## [0.8.0] - 2026-07-18
 
 ### Changed
@@ -15,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **Adding a new conjugation file now triggers recompilation** — `BeamlabLanguages.Conjugation` globs `priv/data/conjugation/*.json` at compile time, but only files that already existed were declared as `@external_resource`, so dropping in a new `<code>.json` left the compiled module stale until `mix compile --force`. The directory itself is now registered as an external resource, so adding (or removing) a paradigm file recompiles automatically.
+- **Adding a new conjugation file now triggers recompilation** — the conjugation loader (`lib/beamlab_languages/conjugation.ex`) globs `priv/data/conjugation/*.json` at compile time, but only files that already existed were declared as `@external_resource`, so dropping in a new `<code>.json` left the compiled module stale until `mix compile --force`. The directory itself is now registered as an external resource, so adding (or removing) a paradigm file recompiles automatically.
 - **Documentation drift** — the moduledoc no longer claims Norwegian uses `["c", "n"]` genders (the data is `["m", "f", "n"]`, the standard three-gender analysis) or that French is the only curated paradigm (Italian shipped in v0.6.0); README install version bumped to `~> 0.7`; duplicate / missing release-link references tidied.
 - **`mix precommit` now actually runs the tests** — aliases execute in the `dev` environment, where `mix test` refuses to run, so the alias's final `test` step always aborted with the "running in the dev environment" error. The suite is now invoked in a subprocess with `MIX_ENV=test`.
 - **`persons/2` no longer raises on non-keyword opts** — `persons("fr", :singular)` raised `FunctionClauseError` while every other public function tolerates sloppy input. Anything that isn't a keyword list is now treated as "no filter" and returns the full person list.
@@ -23,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Deprecated / legacy code aliases in `normalize/1`** — Java's legacy codes `"iw"` → `"he"` and `"in"` → `"id"` (as emitted by `java.util.Locale`, e.g. `"iw_IL"`, `"in_ID"`) and the removed ISO code `"mo"` → `"ro"` now collapse to their canonical entries, alongside the existing `"nb"` / `"nn"` → `"no"`. `"ji"` (Yiddish) and `"sh"` (Serbo-Croatian) are intentionally unmapped: no curated `yi` entry exists, and `sh` is ambiguous between `sr` and `hr`.
-- **Compile-time validation of conjugation files** — `priv/data/conjugation/*.json` files are validated at compile time via `BeamlabLanguages.Conjugation.Validation.validate!/2` before loading. Missing `persons` / `paradigm`, missing or empty `key` / `label_native` / `label_en`, duplicate keys, person keys without a grammatical-number suffix, and non-string tense `level`s now fail the compile with an `ArgumentError` naming the file and the exact problem, instead of a cryptic function-clause error inside the loader.
+- **Compile-time validation of conjugation files** — `priv/data/conjugation/*.json` files are validated at compile time (`lib/beamlab_languages/conjugation/validation.ex`) before loading. Missing `persons` / `paradigm`, missing or empty `key` / `label_native` / `label_en`, duplicate keys, person keys without a grammatical-number suffix, and non-string tense `level`s now fail the compile with an `ArgumentError` naming the file and the exact problem, instead of a cryptic function-clause error inside the loader.
 - **Paradigm-agnostic conjugation tests** — every file in `priv/data/conjugation/` is now checked for non-empty `key` / `label_native` / `label_en` on all groups, persons, modes, and tenses; tense levels validated against `levels(level_system(code))`; person keys required to be identical across paradigms; and every paradigm code must exist in `languages.json`. Italian also gets pinned shape tests (modes, tense order, `verb_groups/1`, `tense_level/3`) matching the French coverage, and the `"c"`-gender / Norwegian three-gender data is pinned against future doc drift.
 
 ## [0.7.0] - 2026-06-15

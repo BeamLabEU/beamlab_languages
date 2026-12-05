@@ -44,14 +44,25 @@ defmodule BeamlabLanguages.MixProject do
 
   defp aliases do
     [
-      precommit: ["compile", "format", "credo", "dialyzer", &run_tests/1]
+      precommit: [
+        "compile --warnings-as-errors",
+        "deps.unlock --check-unused",
+        "format --check-formatted",
+        "credo --strict",
+        "dialyzer",
+        &run_tests/1
+      ]
     ]
   end
 
   # `mix test` insists on MIX_ENV=test, but aliases run in dev — invoke it in a
   # subprocess with the right env instead of forcing the whole alias into test.
+  # `cmd/2` only returns the exit status, so propagate it or failures pass.
   defp run_tests(_) do
-    Mix.shell().cmd("mix test", env: [{"MIX_ENV", "test"}])
+    case Mix.shell().cmd("mix test", env: [{"MIX_ENV", "test"}]) do
+      0 -> :ok
+      status -> exit({:shutdown, status})
+    end
   end
 
   defp package do
