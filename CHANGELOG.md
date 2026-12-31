@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-31
+
 ### Added
 
+- **Dutch verb conjugation paradigm** — `priv/data/conjugation/nl.json` adds a Dutch paradigm: two verb groups (`regelmatig` / `onregelmatig`), the shared `1sg/2sg/3sg/1pl/2pl/3pl` person slots, and three modes — `indicatief` (6 tenses), `voorwaardelijk` (2), `imperatief` (1) — with a CEFR level on every tense. `has_verb_conjugation?("nl")` is now `true`, and `verb_groups/1`, `persons/1`, `conjugation_paradigm/1`, and `tense_level/3` return data for `"nl"` where they previously returned `nil`; code that relied on Dutch having no paradigm must update. Data-only change; no API additions.
 - **`"fil"` alias in `normalize/1`** — Filipino, as emitted by Android and Chrome (`"fil"`, `"fil-PH"`), now collapses to `"tl"` (Tagalog) in every code-taking function instead of being treated as unknown. Other 3-letter codes still normalize to `nil`.
 
 ## [0.9.0] - 2026-12-31
@@ -130,6 +133,7 @@ Initial release.
 - **54 curated languages** in `priv/data/languages.json`, covering the top-spoken languages plus all CEFR / JLPT / HSK targets.
 - **Compile-time data loading** — no runtime file I/O, no GenServer, no ETS, zero runtime dependencies.
 
+[0.10.0]: https://github.com/BeamLabEU/beamlab_languages/releases/tag/v0.10.0
 [0.9.0]: https://github.com/BeamLabEU/beamlab_languages/releases/tag/v0.9.0
 [0.8.0]: https://github.com/BeamLabEU/beamlab_languages/releases/tag/v0.8.0
 [0.7.0]: https://github.com/BeamLabEU/beamlab_languages/releases/tag/v0.7.0

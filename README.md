@@ -18,7 +18,7 @@ Sibling library to [`beamlab_countries`](https://hex.pm/packages/beamlab_countri
 ```elixir
 defp deps do
   [
-    {:beamlab_languages, "~> 0.9"}
+    {:beamlab_languages, "~> 0.10"}
   ]
 end
 ```
@@ -91,7 +91,7 @@ Full API docs at [HexDocs](https://hexdocs.pm/beamlab_languages).
 
 ## Coverage
 
-Currently 54 languages: the top-spoken languages worldwide plus all CEFR / JLPT / HSK targets. Verb conjugation paradigms are curated for English, French, and Italian.
+Currently 54 languages: the top-spoken languages worldwide plus all CEFR / JLPT / HSK targets. Verb conjugation paradigms are curated for Dutch, English, French, and Italian.
 
 Data files:
 - `priv/data/languages.json` — core language metadata

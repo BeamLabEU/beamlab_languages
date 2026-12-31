@@ -1,0 +1,125 @@
+{
+  "verb_groups": [
+    {
+      "key": "regelmatig",
+      "label_native": "Regelmatige werkwoorden",
+      "label_en": "Regular verbs"
+    },
+    {
+      "key": "onregelmatig",
+      "label_native": "Onregelmatige werkwoorden",
+      "label_en": "Irregular verbs"
+    }
+  ],
+  "persons": [
+    {
+      "key": "1sg",
+      "label_native": "ik",
+      "label_en": "I"
+    },
+    {
+      "key": "2sg",
+      "label_native": "jij",
+      "label_en": "you (singular)"
+    },
+    {
+      "key": "3sg",
+      "label_native": "hij/zij/het",
+      "label_en": "he/she/it"
+    },
+    {
+      "key": "1pl",
+      "label_native": "wij",
+      "label_en": "we"
+    },
+    {
+      "key": "2pl",
+      "label_native": "jullie",
+      "label_en": "you (plural)"
+    },
+    {
+      "key": "3pl",
+      "label_native": "zij",
+      "label_en": "they"
+    }
+  ],
+  "paradigm": {
+    "modes": [
+      {
+        "key": "indicatief",
+        "label_native": "Aantonende wijs",
+        "label_en": "Indicative",
+        "tenses": [
+          {
+            "key": "tegenwoordige_tijd",
+            "label_native": "Tegenwoordige tijd",
+            "label_en": "Present",
+            "level": "A1"
+          },
+          {
+            "key": "voltooid_tegenwoordige_tijd",
+            "label_native": "Voltooid tegenwoordige tijd",
+            "label_en": "Present perfect",
+            "level": "A2"
+          },
+          {
+            "key": "verleden_tijd",
+            "label_native": "Verleden tijd",
+            "label_en": "Past simple",
+            "level": "A2"
+          },
+          {
+            "key": "toekomende_tijd",
+            "label_native": "Toekomende tijd",
+            "label_en": "Future with zullen",
+            "level": "A2"
+          },
+          {
+            "key": "voltooid_verleden_tijd",
+            "label_native": "Voltooid verleden tijd",
+            "label_en": "Past perfect",
+            "level": "B1"
+          },
+          {
+            "key": "voltooid_toekomende_tijd",
+            "label_native": "Voltooid toekomende tijd",
+            "label_en": "Future perfect",
+            "level": "B2"
+          }
+        ]
+      },
+      {
+        "key": "voorwaardelijk",
+        "label_native": "Voorwaardelijke wijs",
+        "label_en": "Conditional",
+        "tenses": [
+          {
+            "key": "tegenwoordige_tijd",
+            "label_native": "Met zou",
+            "label_en": "Conditional with zou",
+            "level": "B1"
+          },
+          {
+            "key": "voltooid",
+            "label_native": "Voltooid, met zou",
+            "label_en": "Perfect conditional",
+            "level": "B2"
+          }
+        ]
+      },
+      {
+        "key": "imperatief",
+        "label_native": "Gebiedende wijs",
+        "label_en": "Imperative",
+        "tenses": [
+          {
+            "key": "tegenwoordige_tijd",
+            "label_native": "Gebiedende wijs",
+            "label_en": "Imperative",
+            "level": "A1"
+          }
+        ]
+      }
+    ]
+  }
+}

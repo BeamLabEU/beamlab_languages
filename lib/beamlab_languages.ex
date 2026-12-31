@@ -38,7 +38,7 @@ defmodule BeamlabLanguages do
   `has_verb_conjugation?("en")` are `true`, `has_verb_conjugation?("zh")` is
   `false`, and `has_verb_conjugation?("sv")` is also `false` until a Swedish
   paradigm is curated. French shipped in v0.2, Italian in v0.6, English in
-  v0.9 — more languages will be added as consumers need them.
+  v0.9, Dutch in v0.10 — more languages will be added as consumers need them.
 
   Every label entry carries both `:label_native` (the term in the target
   language, e.g. `"Indicatif"`) and `:label_en` (the canonical English
@@ -86,7 +86,7 @@ defmodule BeamlabLanguages do
   localized language names, plural rules, articles, case marking,
   noun classes, scripts, IPA inventory, honorific levels. Verb
   conjugation paradigms ship per-language as consumers need them
-  (French, Italian, and English as of v0.9).
+  (French, Italian, English, and Dutch as of v0.10).
   """
 
   alias BeamlabLanguages.Conjugation

@@ -571,6 +571,54 @@ defmodule BeamlabLanguagesTest do
     end
   end
 
+  describe "Dutch paradigm" do
+    test "has_verb_conjugation?/1 is true for nl" do
+      assert BeamlabLanguages.has_verb_conjugation?("nl")
+      assert BeamlabLanguages.has_verb_conjugation?("nl-BE")
+    end
+
+    test "verb_groups/1 returns regelmatig and onregelmatig" do
+      assert [%{key: "regelmatig"}, %{key: "onregelmatig"}] = BeamlabLanguages.verb_groups("nl")
+    end
+
+    test "paradigm has three modes in teaching order" do
+      assert [%{key: "indicatief"}, %{key: "voorwaardelijk"}, %{key: "imperatief"}] =
+               BeamlabLanguages.conjugation_paradigm("nl").modes
+    end
+
+    test "tense keys are pinned in teaching order (load-bearing)" do
+      # A consumer app relies on these keys — renaming one is a breaking change.
+      tense_keys =
+        for mode <- BeamlabLanguages.conjugation_paradigm("nl").modes do
+          {mode.key, Enum.map(mode.tenses, & &1.key)}
+        end
+
+      assert tense_keys == [
+               {"indicatief",
+                [
+                  "tegenwoordige_tijd",
+                  "voltooid_tegenwoordige_tijd",
+                  "verleden_tijd",
+                  "toekomende_tijd",
+                  "voltooid_verleden_tijd",
+                  "voltooid_toekomende_tijd"
+                ]},
+               {"voorwaardelijk", ["tegenwoordige_tijd", "voltooid"]},
+               {"imperatief", ["tegenwoordige_tijd"]}
+             ]
+    end
+
+    test "every tense has a CEFR level" do
+      cefr = BeamlabLanguages.levels("cefr")
+
+      for mode <- BeamlabLanguages.conjugation_paradigm("nl").modes,
+          tense <- mode.tenses do
+        assert tense.level in cefr,
+               "#{mode.key}/#{tense.key} has bad level: #{inspect(tense.level)}"
+      end
+    end
+  end
+
   describe "conjugation data integrity (all paradigms)" do
     defp paradigm_files do
       [:code.priv_dir(:beamlab_languages), "data", "conjugation"]

@@ -64,6 +64,7 @@ priv/data/
     en.json                         # Per-language conjugation paradigms
     fr.json
     it.json
+    nl.json
 test/
   beamlab_languages_test.exs        # Main test suite (doctests + unit tests)
 ```
@@ -112,7 +113,7 @@ Per-language conjugation paradigms. Schema (as of v0.4; tenses gained `"level"` 
 - `verb_groups` may be `null` if the language has a paradigm but no pedagogical group system.
 - Order of `modes` and `tenses` is **teaching order** — opinionated and must stay stable across versions. Within a mode, tenses never step back down in `level` (enforced by a test).
 - Every label entry must have both `label_native` and `label_en`.
-- Tense `"level"` is a CEFR / JLPT / HSK key marking curriculum placement; omit it if genuinely unknown. Every English, French, and Italian tense currently has one.
+- Tense `"level"` is a CEFR / JLPT / HSK key marking curriculum placement; omit it if genuinely unknown. Every Dutch, English, French, and Italian tense currently has one.
 - Person keys must end in `sg` / `pl` / `du` — grammatical number is derived from that suffix by the loader.
 
 ## Adding or Updating Data
