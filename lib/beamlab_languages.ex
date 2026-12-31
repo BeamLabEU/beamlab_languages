@@ -111,9 +111,12 @@ defmodule BeamlabLanguages do
   #   - "iw" and "in" are Java's legacy codes for Hebrew ("he") and Indonesian
   #     ("id") — java.util.Locale still emits them (e.g. "iw_IL", "in_ID")
   #   - "mo" (Moldavian) was removed from ISO 639-1 in favour of "ro"
+  #   - "fil" (Filipino) is what Android and Chrome emit for Tagalog ("tl").
+  #     It has no 2-letter code of its own, so it's the one 3-letter input
+  #     we accept; other 3-letter codes still normalize to nil.
   # ("ji" for Yiddish is skipped until "yi" is curated; "sh" is skipped as
   # ambiguous between "sr" and "hr".)
-  @aliases %{"nb" => "no", "nn" => "no", "iw" => "he", "in" => "id", "mo" => "ro"}
+  @aliases %{"nb" => "no", "nn" => "no", "iw" => "he", "in" => "id", "mo" => "ro", "fil" => "tl"}
 
   # Maps a language base code to its proficiency level system. CEFR is the
   # default for any known language without a more specific system, so only
@@ -338,7 +341,8 @@ defmodule BeamlabLanguages do
   - Maps deprecated / regional bases to their canonical entry: `"nb"`
     (Bokmål) and `"nn"` (Nynorsk) collapse to `"no"` (Norwegian); Java's
     legacy `"iw"` / `"in"` become `"he"` / `"id"`; the removed ISO code
-    `"mo"` becomes `"ro"`
+    `"mo"` becomes `"ro"`; and `"fil"` (Filipino, as emitted by Android
+    and Chrome) becomes `"tl"` (Tagalog) — the only 3-letter code accepted
   - Returns `nil` if no plausible 2-letter base can be extracted
 
   This is what every other function calls internally before looking up
@@ -363,6 +367,9 @@ defmodule BeamlabLanguages do
       iex> BeamlabLanguages.normalize("iw_IL")
       "he"
 
+      iex> BeamlabLanguages.normalize("fil-PH")
+      "tl"
+
       iex> BeamlabLanguages.normalize("")
       nil
 
@@ -377,8 +384,8 @@ defmodule BeamlabLanguages do
     |> String.downcase()
     |> String.split(["-", "_"], parts: 2)
     |> hd()
-    |> base_or_nil()
     |> dealias()
+    |> base_or_nil()
   end
 
   def normalize(_), do: nil
@@ -386,7 +393,6 @@ defmodule BeamlabLanguages do
   defp base_or_nil(<<a, b>>) when a in ?a..?z and b in ?a..?z, do: <<a, b>>
   defp base_or_nil(_), do: nil
 
-  defp dealias(nil), do: nil
   defp dealias(base), do: Map.get(@aliases, base, base)
 
   @doc """

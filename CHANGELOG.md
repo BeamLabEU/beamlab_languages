@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`"fil"` alias in `normalize/1`** — Filipino, as emitted by Android and Chrome (`"fil"`, `"fil-PH"`), now collapses to `"tl"` (Tagalog) in every code-taking function instead of being treated as unknown. Other 3-letter codes still normalize to `nil`.
+
 ## [0.9.0] - 2026-12-31
 
 ### Added

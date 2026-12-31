@@ -198,6 +198,22 @@ defmodule BeamlabLanguagesTest do
     end
   end
 
+  describe "Filipino alias" do
+    test "fil collapses to Tagalog, with region tags and sloppy casing" do
+      for input <- ["fil", "fil-PH", "fil_PH", " FIL "] do
+        assert BeamlabLanguages.normalize(input) == "tl"
+      end
+
+      assert BeamlabLanguages.name("fil-PH") == "Tagalog"
+      assert BeamlabLanguages.known?("fil")
+    end
+
+    test "other 3-letter codes are still rejected" do
+      assert BeamlabLanguages.normalize("tgl") == nil
+      assert BeamlabLanguages.normalize("fra-FR") == nil
+    end
+  end
+
   describe "known?/1" do
     test "returns true for known codes" do
       assert BeamlabLanguages.known?("fr")

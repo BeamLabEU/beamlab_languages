@@ -139,7 +139,7 @@ Per-language conjugation paradigms. Schema (as of v0.4; tenses gained `"level"` 
 - `BeamlabLanguages.Conjugation` reads all `priv/data/conjugation/*.json` files at compile time. Each file is declared as `@external_resource`, and the directory itself is too — so adding a new `<code>.json` also triggers recompilation. Every file is validated by `BeamlabLanguages.Conjugation.Validation.validate!/2` at compile time; a malformed file fails the compile naming the file and the problem.
 - `BeamlabLanguages.Levels` reads `priv/data/levels.json` at compile time via `@external_resource`.
 - `BeamlabLanguages.Reflexive` is code, not data: per-language morphological rules as pattern-matched function heads (currently `fr` and `it`).
-- The `@aliases` module attribute maps deprecated/regional codes (`"nb"`, `"nn"` → `"no"`; Java legacy `"iw"` → `"he"`, `"in"` → `"id"`; removed ISO `"mo"` → `"ro"`) to canonical ones.
+- The `@aliases` module attribute maps deprecated/regional codes (`"nb"`, `"nn"` → `"no"`; Java legacy `"iw"` → `"he"`, `"in"` → `"id"`; removed ISO `"mo"` → `"ro"`; Android/Chrome `"fil"` → `"tl"`, the only accepted 3-letter code) to canonical ones.
 - The `@level_systems` module attribute maps language codes to proficiency systems (`"zh"` → `"hsk"`, `"ja"` → `"jlpt"`, `"ko"` → `nil`); CEFR is the default for every other known language.
 - There is intentionally no runtime configuration, no ETS caching, and no dynamic code loading.
 
