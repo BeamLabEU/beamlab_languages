@@ -218,7 +218,7 @@ defmodule BeamlabLanguagesTest do
 
     test "returns false for analytic / uncurated languages" do
       refute BeamlabLanguages.has_verb_conjugation?("zh")
-      refute BeamlabLanguages.has_verb_conjugation?("en")
+      refute BeamlabLanguages.has_verb_conjugation?("sv")
       refute BeamlabLanguages.has_verb_conjugation?("ja")
     end
 
@@ -246,7 +246,7 @@ defmodule BeamlabLanguagesTest do
 
     test "returns nil for languages without a curated paradigm" do
       assert BeamlabLanguages.verb_groups("zh") == nil
-      assert BeamlabLanguages.verb_groups("en") == nil
+      assert BeamlabLanguages.verb_groups("sv") == nil
     end
 
     test "returns nil for unknown / nil" do
@@ -499,6 +499,59 @@ defmodule BeamlabLanguagesTest do
       # indicativo/presente and imperativo/presente must stay A1.
       assert BeamlabLanguages.tense_level("it", "indicativo", "presente") == "A1"
       assert BeamlabLanguages.tense_level("it", "imperativo", "presente") == "A1"
+    end
+  end
+
+  describe "English paradigm" do
+    test "has_verb_conjugation?/1 is true for en" do
+      assert BeamlabLanguages.has_verb_conjugation?("en")
+      assert BeamlabLanguages.has_verb_conjugation?("en-US")
+    end
+
+    test "verb_groups/1 returns regular and irregular" do
+      assert [%{key: "regular"}, %{key: "irregular"}] = BeamlabLanguages.verb_groups("en")
+    end
+
+    test "paradigm has three modes in teaching order" do
+      assert [%{key: "indicative"}, %{key: "conditional"}, %{key: "imperative"}] =
+               BeamlabLanguages.conjugation_paradigm("en").modes
+    end
+
+    test "tense keys are pinned in teaching order (load-bearing)" do
+      # A consumer app relies on these keys — renaming one is a breaking change.
+      tense_keys =
+        for mode <- BeamlabLanguages.conjugation_paradigm("en").modes do
+          {mode.key, Enum.map(mode.tenses, & &1.key)}
+        end
+
+      assert tense_keys == [
+               {"indicative",
+                [
+                  "present_simple",
+                  "present_continuous",
+                  "past_simple",
+                  "future_simple",
+                  "present_perfect",
+                  "past_continuous",
+                  "present_perfect_continuous",
+                  "past_perfect",
+                  "future_continuous",
+                  "future_perfect",
+                  "past_perfect_continuous"
+                ]},
+               {"conditional", ["present", "perfect"]},
+               {"imperative", ["present"]}
+             ]
+    end
+
+    test "every tense has a CEFR level" do
+      cefr = BeamlabLanguages.levels("cefr")
+
+      for mode <- BeamlabLanguages.conjugation_paradigm("en").modes,
+          tense <- mode.tenses do
+        assert tense.level in cefr,
+               "#{mode.key}/#{tense.key} has bad level: #{inspect(tense.level)}"
+      end
     end
   end
 

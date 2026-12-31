@@ -1,0 +1,155 @@
+{
+  "verb_groups": [
+    {
+      "key": "regular",
+      "label_native": "Regular verbs",
+      "label_en": "Regular verbs"
+    },
+    {
+      "key": "irregular",
+      "label_native": "Irregular verbs",
+      "label_en": "Irregular verbs"
+    }
+  ],
+  "persons": [
+    {
+      "key": "1sg",
+      "label_native": "I",
+      "label_en": "I"
+    },
+    {
+      "key": "2sg",
+      "label_native": "you",
+      "label_en": "you (singular)"
+    },
+    {
+      "key": "3sg",
+      "label_native": "he/she/it",
+      "label_en": "he/she/it"
+    },
+    {
+      "key": "1pl",
+      "label_native": "we",
+      "label_en": "we"
+    },
+    {
+      "key": "2pl",
+      "label_native": "you",
+      "label_en": "you (plural)"
+    },
+    {
+      "key": "3pl",
+      "label_native": "they",
+      "label_en": "they"
+    }
+  ],
+  "paradigm": {
+    "modes": [
+      {
+        "key": "indicative",
+        "label_native": "Indicative",
+        "label_en": "Indicative",
+        "tenses": [
+          {
+            "key": "present_simple",
+            "label_native": "Present simple",
+            "label_en": "Present simple",
+            "level": "A1"
+          },
+          {
+            "key": "present_continuous",
+            "label_native": "Present continuous",
+            "label_en": "Present continuous",
+            "level": "A1"
+          },
+          {
+            "key": "past_simple",
+            "label_native": "Past simple",
+            "label_en": "Past simple",
+            "level": "A1"
+          },
+          {
+            "key": "future_simple",
+            "label_native": "Future with will",
+            "label_en": "Future with will",
+            "level": "A2"
+          },
+          {
+            "key": "present_perfect",
+            "label_native": "Present perfect",
+            "label_en": "Present perfect",
+            "level": "A2"
+          },
+          {
+            "key": "past_continuous",
+            "label_native": "Past continuous",
+            "label_en": "Past continuous",
+            "level": "A2"
+          },
+          {
+            "key": "present_perfect_continuous",
+            "label_native": "Present perfect continuous",
+            "label_en": "Present perfect continuous",
+            "level": "B1"
+          },
+          {
+            "key": "past_perfect",
+            "label_native": "Past perfect",
+            "label_en": "Past perfect",
+            "level": "B1"
+          },
+          {
+            "key": "future_continuous",
+            "label_native": "Future continuous",
+            "label_en": "Future continuous",
+            "level": "B1"
+          },
+          {
+            "key": "future_perfect",
+            "label_native": "Future perfect",
+            "label_en": "Future perfect",
+            "level": "B2"
+          },
+          {
+            "key": "past_perfect_continuous",
+            "label_native": "Past perfect continuous",
+            "label_en": "Past perfect continuous",
+            "level": "B2"
+          }
+        ]
+      },
+      {
+        "key": "conditional",
+        "label_native": "Conditional",
+        "label_en": "Conditional",
+        "tenses": [
+          {
+            "key": "present",
+            "label_native": "Conditional with would",
+            "label_en": "Conditional with would",
+            "level": "B1"
+          },
+          {
+            "key": "perfect",
+            "label_native": "Perfect conditional",
+            "label_en": "Perfect conditional",
+            "level": "B2"
+          }
+        ]
+      },
+      {
+        "key": "imperative",
+        "label_native": "Imperative",
+        "label_en": "Imperative",
+        "tenses": [
+          {
+            "key": "present",
+            "label_native": "Imperative",
+            "label_en": "Imperative",
+            "level": "A1"
+          }
+        ]
+      }
+    ]
+  }
+}
