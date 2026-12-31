@@ -629,6 +629,22 @@ defmodule BeamlabLanguagesTest do
         end
       end
     end
+
+    test "tenses within a mode are ordered by level" do
+      for code <- paradigm_files() do
+        ladder = BeamlabLanguages.language_levels(code)
+
+        for mode <- BeamlabLanguages.conjugation_paradigm(code).modes do
+          ranks =
+            for %{level: level} when level != nil <- mode.tenses do
+              Enum.find_index(ladder, &(&1 == level))
+            end
+
+          assert ranks == Enum.sort(ranks),
+                 "#{code}/#{mode.key} tenses step back down in level"
+        end
+      end
+    end
   end
 
   describe "Conjugation.Validation.validate!/2" do

@@ -1,6 +1,6 @@
 # BEAM Lab Languages
 
-Linguistic metadata for human languages: grammatical gender, writing direction, canonical and native names, BCP 47 normalization, and proficiency level systems (CEFR, JLPT, HSK). Curated, compile-time data with zero runtime dependencies.
+Linguistic metadata for human languages: grammatical gender, writing direction, canonical and native names, BCP 47 normalization, proficiency level systems (CEFR, JLPT, HSK), and pedagogical verb conjugation paradigms. Curated, compile-time data with zero runtime dependencies.
 
 Sibling library to [`beamlab_countries`](https://hex.pm/packages/beamlab_countries) — `beamlab_countries` knows where languages are spoken, `beamlab_languages` knows what they are like.
 
@@ -11,13 +11,14 @@ Sibling library to [`beamlab_countries`](https://hex.pm/packages/beamlab_countri
 - "What's the canonical English name of `fr`? The endonym?"
 - "Does the user's locale string `en-US` collapse to a base I can use as a key?"
 - "What CEFR levels exist, in teaching order?" "What about JLPT or HSK?"
+- "Which tenses does an English learner meet at A1, and in what order?"
 
 ## Installation
 
 ```elixir
 defp deps do
   [
-    {:beamlab_languages, "~> 0.7"}
+    {:beamlab_languages, "~> 0.9"}
   ]
 end
 ```
@@ -64,6 +65,15 @@ BeamlabLanguages.language_levels("fr")
 BeamlabLanguages.level_info("cefr", "A1")
 # %{key: "A1", label: "A1", description: "Beginner"}
 
+BeamlabLanguages.has_verb_conjugation?("en")
+# true
+
+BeamlabLanguages.conjugation_paradigm("en").modes |> Enum.map(& &1.key)
+# ["indicative", "conditional", "imperative"]
+
+BeamlabLanguages.tense_level("en", "indicative", "present_perfect")
+# "A2"
+
 BeamlabLanguages.persons("fr", number: :singular) |> Enum.map(& &1.key)
 # ["1sg", "2sg", "3sg"]  — each person also carries :number
 
@@ -73,7 +83,7 @@ BeamlabLanguages.reflexive?("it", "chiamarsi")
 # true  — Italian -rsi, which a French "se "/"s'" rule would miss
 ```
 
-Every function that takes a language code runs `normalize/1` internally, so `"en-US"`, `"FR"`, and `" fr "` all work. Predicates (`has_gender?/1`, `known?/1`) return `false` for `nil` or unknown input rather than raising — handy in form-validation paths.
+Every function that takes a language code runs `normalize/1` internally, so `"en-US"`, `"FR"`, and `" fr "` all work. Predicates (`has_gender?/1`, `known?/1`, `has_verb_conjugation?/1`) return `false` for `nil` or unknown input rather than raising — handy in form-validation paths.
 
 ## Documentation
 
@@ -81,7 +91,7 @@ Full API docs at [HexDocs](https://hexdocs.pm/beamlab_languages).
 
 ## Coverage
 
-Currently 54 languages: the top-spoken languages worldwide plus all CEFR / JLPT / HSK targets.
+Currently 54 languages: the top-spoken languages worldwide plus all CEFR / JLPT / HSK targets. Verb conjugation paradigms are curated for English, French, and Italian.
 
 Data files:
 - `priv/data/languages.json` — core language metadata
@@ -113,7 +123,7 @@ These are intentionally deferred so v1 ships small. The v1 API is shaped to leav
 
 1. Fork it
 2. Create a feature branch (`git checkout -b my-new-feature`)
-3. Edit `priv/data/languages.json`, `priv/data/levels.json`, and/or code
+3. Edit `priv/data/languages.json`, `priv/data/levels.json`, `priv/data/conjugation/*.json`, and/or code
 4. `mix test` and `mix format`
 5. Open a PR
 

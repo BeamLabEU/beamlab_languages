@@ -12,9 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **English verb conjugation paradigm** — `priv/data/conjugation/en.json` adds an English paradigm: two verb groups (`regular` / `irregular`), the shared `1sg/2sg/3sg/1pl/2pl/3pl` person slots, and three modes — `indicative` (11 tenses), `conditional` (2), `imperative` (1) — with a CEFR level on every tense. `has_verb_conjugation?("en")` is now `true`, and `verb_groups/1`, `persons/1`, `conjugation_paradigm/1`, and `tense_level/3` return data for `"en"` where they previously returned `nil`; code that relied on English having no paradigm must update. Data-only change; no API additions.
+- **Tense-order test** — every paradigm's tenses are now checked to be level-monotonic within each mode, so the teaching-order contract holds for future languages too.
+- README now covers verb conjugation: examples, and which languages have a paradigm.
 
 ### Fixed
 
+- **Documentation drift** — the `Language` docs no longer list Norwegian among the common-gender languages (the data is `["m", "f", "n"]`), and the French verb groups are described as they are in the data (-er / -ir / irregular, not -er / -ir / -re).
 - **`mix precommit` now fails when tests fail** — the test step ran `mix test` in a subprocess but discarded its exit status, so the alias exited 0 with failing tests. A nonzero exit now aborts the alias with that status.
 
 ### Changed

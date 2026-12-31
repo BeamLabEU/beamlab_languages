@@ -28,7 +28,7 @@ defmodule BeamlabLanguages do
   `conjugation_paradigm/1`, `tense_level/3`, and `reflexive?/2` expose
   pedagogical conjugation metadata for language-learning UIs: the
   modes/tenses a learner is taught, the proficiency level each tense is
-  taught at, the group system (e.g. French -er/-ir/-re), the pronoun list
+  taught at, the group system (e.g. French -er/-ir/irregular), the pronoun list
   (each tagged with grammatical `:number`), and whether a given lemma is a
   reflexive / pronominal verb (`reflexive?("fr", "se laver")`,
   `reflexive?("it", "chiamarsi")`).
@@ -424,6 +424,9 @@ defmodule BeamlabLanguages do
       iex> BeamlabLanguages.has_verb_conjugation?("fr")
       true
 
+      iex> BeamlabLanguages.has_verb_conjugation?("en-US")
+      true
+
       iex> BeamlabLanguages.has_verb_conjugation?("zh")
       false
 
@@ -443,7 +446,7 @@ defmodule BeamlabLanguages do
   Returns the pedagogical verb groups for a language, or `nil`.
 
   Verb groups are the curriculum buckets used to teach conjugation
-  (French's -er / -ir / -re, Spanish's -ar / -er / -ir, etc.). Each
+  (French's -er / -ir / irregular, English's regular / irregular, etc.). Each
   entry is a map with `:key`, `:label_native` (target language), and
   `:label_en` (English).
 
@@ -617,8 +620,8 @@ defmodule BeamlabLanguages do
   `"B1"` for European languages, or the relevant JLPT / HSK key for
   zh / ja) at which the tense/mood is typically taught. It's a property
   of the tense in the language's curriculum, independent of any specific
-  verb. `nil` when the level is genuinely unknown; every French tense has
-  a value. Use `tense_level/3` to read one without walking the tree.
+  verb. `nil` when the level is genuinely unknown; every tense curated so
+  far has a value. Use `tense_level/3` to read one without walking the tree.
 
   Persons live separately under `persons/1`, not inside the paradigm,
   so the same paradigm can be paired with the language's pronoun list
